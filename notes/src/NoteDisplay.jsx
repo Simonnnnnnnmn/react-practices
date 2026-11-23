@@ -5,15 +5,15 @@ function NoteDisplay({notes, deleteNote}) {
         <>
         {
             notes.map((note) => {
-                return <>
+                return (<article className="note">
                 <NoteCard 
                         key={note.id}
                         content={note.content}
                         />
 
                 <button onClick={() => deleteNote(note.id)}>Delete</button>
-                </>
-            })
+                </article>
+            )})
             
         }
         </>

@@ -70,27 +70,25 @@ function App() {
 
 
   return (
-    <>
+    <main className="app">
+    <section className="header">
       <h1>My Notes</h1>
       <button onClick={clearNotes}>Clear</button>
-      {/* <form onSubmit={handleSubmit}>
-        <input
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder="Enter your note"
-          />
-          <button type="submit">Submit</button>
-      </form> */}
+    </section>
+    <section > 
       <NoteInput 
         handleSubmit={handleSubmit}
         text={text}
         setText={setText}
       />
+      </section>
+      <section className="NoteDisplay">
       <NoteDisplay
         notes={notes}
         deleteNote={deleteNote}
       />
-    </>
+      </section>
+    </main>
   )
 }
 
