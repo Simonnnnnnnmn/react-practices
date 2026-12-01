@@ -2,25 +2,20 @@ import { useState, useEffect } from "react";
 import "./App.css";
 import NoteDisplay from "./NoteDisplay";
 import NoteInput from "./NoteInput";
-
+import ChatWidget from "./ChatWidget";
 const API_URL = import.meta.env.VITE_API_URL;
 
-// function NoteCard({content}) {
-//   return (
-//     <h1>{content}</h1>
-//   );
-// }
 
 function App() {
   const [text, setText] = useState("");
   const [notes, updateNotes] = useState([]);
   
+  async function loadNotes() {
+    const response = await fetch(`${API_URL}/notes`);
+    const data = await response.json();
+    updateNotes(data);
+  }
   useEffect(() => {
-    async function loadNotes() {
-      const response = await fetch(`${API_URL}/notes`);
-      const data = await response.json();
-      updateNotes(data);
-    }
 
     loadNotes();
   }, [])
@@ -88,6 +83,8 @@ function App() {
         deleteNote={deleteNote}
       />
       </section>
+      <ChatWidget onNoteChanged={loadNotes}/>
+      
     </main>
   )
 }

@@ -1,7 +1,14 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from openai import OpenAI
+from agent import chat
+import os
 import sqlite3
+from note_service import add_note, delete_notes, search_note
+
+from dotenv import load_dotenv
+load_dotenv()
 
 def initialize_db():
     conn = sqlite3.connect("notes.db")
@@ -19,6 +26,9 @@ content TEXT NOT NULL
 
 class NoteContent(BaseModel):
     content: str
+
+class ChatContent(BaseModel):
+    message: str
 
 app = FastAPI()
 initialize_db()
@@ -45,19 +55,7 @@ def get_notes():
 
 @app.post("/notes")
 def add_notes(note: NoteContent):
-    conn = sqlite3.connect("notes.db")
-    cursor = conn.execute("INSERT INTO notes (content) VALUES (?);", 
-                (note.content,))
-
-    conn.commit()
-    conn.close()
-
-    new_note = {
-        "id": cursor.lastrowid,
-        "content": note.content
-    }
-
-    return new_note
+    return add_note(note.content)
 
 
 @app.delete('/notes')
@@ -70,8 +68,29 @@ def clear_notes():
 
 @app.delete('/notes/{id}')
 def delete_note(id:int):
-    conn = sqlite3.connect("notes.db")
-    conn.execute("DELETE FROM notes where id = ?;", (id,))
-    conn.commit()
-    conn.close()
+    delete_notes(id)
     return {"message": f"Delete note {id} successfully"}
+
+@app.post("/notes/summary")
+def summarize(note: NoteContent):
+    client = OpenAI(
+        api_key=os.environ.get('DEEPSEEK_API_KEY'),
+        base_url="https://api.deepseek.com",
+    )
+
+    response = client.chat.completions.create(
+        model="deepseek-flash",
+        messages=[
+            {"role": "system", "content": "You are a helpful assistant. You should summarize the provided content"},
+            {"role": "user", "content": note.content},
+        ],
+        stream=False,
+        reasoning_effort="high",
+        extra_body={"thinking": {"type": "enabled"}},
+    )
+
+    return {"content": response.choices[0].message.content}
+
+@app.post("/assistant")
+def letsChat(content: ChatContent):
+    return {"content": chat(content.message)}
