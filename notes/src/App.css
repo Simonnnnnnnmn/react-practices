@@ -18,6 +18,7 @@ body {
 }
 
 button,
+input,
 textarea {
   font: inherit;
 }
@@ -27,6 +28,7 @@ button {
 }
 
 button:focus-visible,
+input:focus-visible,
 textarea:focus-visible {
   outline: 3px solid #97b8a2;
   outline-offset: 3px;
@@ -131,44 +133,101 @@ textarea:focus-visible {
 }
 
 .note {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-height: 190px;
-  padding: 24px;
+  min-width: 0;
   border: 1px solid #e6e8df;
   border-radius: 16px;
   background: #fffefa;
   box-shadow: 0 6px 20px rgba(45, 62, 46, 0.04);
 }
 
-.note h1 {
-  width: 100%;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
+/* The preview itself is the open-note control. */
+.NoteDisplay .note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 190px;
+  padding: 24px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.NoteDisplay .note:hover {
+  border-color: #cbdacb;
+  box-shadow: 0 10px 26px rgba(45, 62, 46, 0.08);
+  transform: translateY(-2px);
+}
+
+.NoteDisplay .note > button:first-child {
+  flex: 1;
+  align-self: stretch;
+  padding: 0 0 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #27352e;
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.7;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
-.note h1:first-of-type {
-  flex: 1;
-  margin: 0 0 24px;
+.NoteDisplay .note > button:first-child:hover {
+  background: transparent;
+  color: #354f3d;
 }
 
-.note h1:nth-of-type(2) {
-  margin: 18px 0;
-  padding: 16px 18px;
+.NoteDisplay .note > button:last-child {
+  padding: 7px 14px;
+  color: #78847a;
+  font-size: 0.78rem;
+}
+
+/* Detail view */
+.app > .note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: min(100%, 760px);
+  min-height: max(300px, calc(100dvh - 152px));
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 48px);
+}
+
+.app > .note .backBtn {
+  margin: 0 0 32px;
+  padding: 8px 14px;
+  color: #586a5c;
+  font-size: 0.85rem;
+}
+
+.app > .note h1 {
+  width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+.app > .note h1:first-of-type {
+  margin-bottom: 28px;
+}
+
+.app > .note h1:nth-of-type(2) {
+  margin: 24px 0;
+  padding: 18px 20px;
   border: 1px solid #dce8dc;
   border-left: 3px solid #88a993;
   border-radius: 4px 12px 12px 4px;
   background: #f1f6ef;
   color: #405849;
-  font-size: 0.9rem;
-  line-height: 1.65;
+  font-size: 0.95rem;
+  line-height: 1.7;
 }
 
-.note h1:nth-of-type(2)::before {
+.app > .note h1:nth-of-type(2)::before {
   content: "Summary";
   display: block;
   margin-bottom: 7px;
@@ -180,20 +239,20 @@ textarea:focus-visible {
   text-transform: uppercase;
 }
 
-.note button {
-  padding: 7px 14px;
-  font-size: 0.78rem;
-}
-
-.note button:first-of-type {
+.app > .note h1 + button {
+  order: 1;
+  margin-top: auto;
+  padding: 9px 16px;
   border-color: #c7d9cb;
   background: #edf4ed;
   color: #3e6048;
+  font-size: 0.85rem;
+  text-transform: capitalize;
 }
 
-.note button:last-child {
-  margin-top: 12px;
-  color: #78847a;
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 @media (max-width: 760px) {
@@ -203,6 +262,10 @@ textarea:focus-visible {
 
   .NoteDisplay {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app > .note {
+    min-height: max(300px, calc(100dvh - 128px));
   }
 }
 
@@ -219,6 +282,10 @@ textarea:focus-visible {
 
   .NoteDisplay {
     grid-template-columns: 1fr;
+  }
+
+  .app > .note {
+    min-height: max(300px, calc(100dvh - 120px));
   }
 }
 

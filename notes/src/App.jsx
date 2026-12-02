@@ -3,12 +3,14 @@ import "./App.css";
 import NoteDisplay from "./NoteDisplay";
 import NoteInput from "./NoteInput";
 import ChatWidget from "./ChatWidget";
+import NoteDetail from "./NoteDetail";
 const API_URL = import.meta.env.VITE_API_URL;
 
 
 function App() {
   const [text, setText] = useState("");
   const [notes, updateNotes] = useState([]);
+  const [open, setOpen] = useState(null);
   
   async function loadNotes() {
     const response = await fetch(`${API_URL}/notes`);
@@ -63,9 +65,13 @@ function App() {
     }
   }
 
+  const note = notes.find(note => note.id === open);
+
 
   return (
     <main className="app">
+      {note ? <NoteDetail onBack={() => setOpen(null)} note={note}/> : 
+      <>
     <section className="header">
       <h1>My Notes</h1>
       <button onClick={clearNotes}>Clear</button>
@@ -80,9 +86,12 @@ function App() {
       <section className="NoteDisplay">
       <NoteDisplay
         notes={notes}
-        deleteNote={deleteNote}
+        onOpenNote={setOpen}
+        onDeleteNote={deleteNote}
       />
       </section>
+      </>
+      }
       <ChatWidget onNoteChanged={loadNotes}/>
       
     </main>
