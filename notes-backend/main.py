@@ -4,14 +4,22 @@ from pydantic import BaseModel
 from openai import OpenAI
 from agent import chat
 import os
+from contextlib import closing
 import sqlite3
 from note_service import add_note, delete_notes, search_note
 
 from dotenv import load_dotenv
 load_dotenv()
 
-def initialize_db():
+def initialize_notes_db(name: str = "notes.db"):
     conn = sqlite3.connect("notes.db")
+    conn.execute("""
+CREATE TABLE IF NOT EXISTS chat_history (
+id INTEGER PRIMARY KEY,
+user_msg TEXT NOT NULL,
+assistant_msg TEXT NOT NULL
+)
+""")
     conn.execute("""
 CREATE TABLE IF NOT EXISTS notes (
 id INTEGER PRIMARY KEY,
@@ -20,7 +28,7 @@ content TEXT NOT NULL
 """)
 
     conn.commit()
-    conn.close();
+    conn.close()
 
 
 
@@ -31,7 +39,8 @@ class ChatContent(BaseModel):
     message: str
 
 app = FastAPI()
-initialize_db()
+initialize_notes_db()
+
 
 origins = [
     "http://localhost:5173",
