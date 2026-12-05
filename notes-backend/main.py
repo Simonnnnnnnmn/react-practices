@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from openai import OpenAI
 from agent import chat
 import os
+from llm import send_messages
 from contextlib import closing
 import sqlite3
 from note_service import add_note, delete_notes, search_note
@@ -87,15 +88,11 @@ def summarize(note: NoteContent):
         base_url="https://api.deepseek.com",
     )
 
-    response = client.chat.completions.create(
-        model="deepseek-flash",
-        messages=[
+    response = send_messages(
+        [
             {"role": "system", "content": "You are a helpful assistant. You should summarize the provided content"},
             {"role": "user", "content": note.content},
-        ],
-        stream=False,
-        reasoning_effort="high",
-        extra_body={"thinking": {"type": "enabled"}},
+        ]
     )
 
     return {"content": response.choices[0].message.content}

@@ -6,6 +6,7 @@ from contextlib import closing
 import sqlite3
 import json
 import os
+from llm import send_messages
 
 SYSTEM_PROMPT = (
     "You are an AI notes assistant. "
@@ -99,14 +100,14 @@ tools = [
 
 MAX_ROUND = 10
 
-def send_messages(messages):
-    response = client.chat.completions.create(
-        model="deepseek-flash",
-        messages=messages,
-        tools=tools,
-        extra_body={"thinking": {"type": "disabled"}},
-    )
-    return response.choices[0].message
+# def send_messages(messages):
+#     response = client.chat.completions.create(
+#         model="deepseek-flash",
+#         messages=messages,
+#         tools=tools,
+#         extra_body={"thinking": {"type": "disabled"}},
+#     )
+#     return response.choices[0].message
 
 client = OpenAI(
     api_key=os.environ.get('DEEPSEEK_API_KEY'),
@@ -205,13 +206,15 @@ def chat(user_input: str):
 
 
     for _ in range(MAX_ROUND):
-        response = client.chat.completions.create(
-            model='deepseek-flash',
-            messages=messages,
-            tools=tools,
-            reasoning_effort="high",
-            extra_body={ "thinking": { "type": "enabled" } },
-        )
+        # response = client.chat.completions.create(
+        #     model='deepseek-flash',
+        #     messages=messages,
+        #     tools=tools,
+        #     reasoning_effort="high",
+        #     extra_body={ "thinking": { "type": "enabled" } },
+        # )
+
+        response = send_messages(msg=messages, tools=tools)
         # messages.append(response.choices[0].message)
         content = response.choices[0].message.content
         tool_calls = response.choices[0].message.tool_calls
